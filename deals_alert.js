@@ -15,12 +15,13 @@
  *     node deals_alert.js --test   # testmail met álle huidige deals, ook al gemelde;
  *                                  # markeert niets (combineerbaar met --dry)
  *
- * .env: SMTP_HOST, SMTP_PORT (standaard 587; 465 = SSL), SMTP_USER, SMTP_PASS,
- * ALERT_TO (komma's voor meerdere adressen), optioneel ALERT_FROM.
+ * Versturen via mail.js (standaard via after-dark.be, zie daar). Ontvanger:
+ * ALERT_TO uit .env (een adres op after-dark.be), anders MAIL_TO, anders info@.
  */
 
 const pool = require("./db");
 const { log } = require("./logger");
+const { sendMail } = require("./mail");
 
 const DEAL_PRICE_TOLERANCE = 0.01; // zelfde als in php/index.php
 const DRY = process.argv.includes("--dry");
@@ -159,32 +160,6 @@ function buildMail(deals) {
   return { subject, text, html };
 }
 
-async function sendMail({ subject, text, html }) {
-  const missing = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "ALERT_TO"].filter((key) => !process.env[key]);
-  if (missing.length) throw new Error(`Ontbrekend in .env: ${missing.join(", ")}`);
-
-  const nodemailer = require("nodemailer");
-  const port = parseInt(process.env.SMTP_PORT || "587", 10);
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-    // Niet eindeloos wachten als de server de SMTP-poort niet kan bereiken.
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 30000,
-  });
-  console.log(`Mail versturen via ${process.env.SMTP_HOST}:${port}…`);
-  await transporter.sendMail({
-    from: process.env.ALERT_FROM || process.env.SMTP_USER,
-    to: process.env.ALERT_TO,
-    subject,
-    text,
-    html,
-  });
-}
-
 async function main() {
   console.log("Database: deals opzoeken…");
   await ensureTable();
@@ -202,15 +177,15 @@ async function main() {
     return;
   }
 
-  await sendMail(mail);
+  const to = await sendMail({ ...mail, to: process.env.ALERT_TO });
   if (TEST) {
-    console.log(`Testmail verstuurd naar ${process.env.ALERT_TO} met ${deals.length} deal(s); niets gemarkeerd.`);
+    console.log(`Testmail verstuurd naar ${to} met ${deals.length} deal(s); niets gemarkeerd.`);
     return;
   }
   await pool.query("INSERT INTO deal_alert (bstock_product_id, unit_price, deal_price) VALUES ?", [
     deals.map((d) => [d.id, d.unit_price.toFixed(2), d.deal_price.toFixed(2)]),
   ]);
-  console.log(`Mail verstuurd naar ${process.env.ALERT_TO} met ${deals.length} deal(s).`);
+  console.log(`Mail verstuurd naar ${to} met ${deals.length} deal(s).`);
   await log(null, `${deals.length} nieuwe deal(s) gemeld`, "success");
 }
 
