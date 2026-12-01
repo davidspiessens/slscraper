@@ -12,6 +12,8 @@
  * Uitvoeren:
  *     node deals_alert.js          # mail sturen en de deals markeren
  *     node deals_alert.js --dry    # enkel tonen wat gemeld zou worden
+ *     node deals_alert.js --test   # testmail met álle huidige deals, ook al gemelde;
+ *                                  # markeert niets (combineerbaar met --dry)
  *
  * .env: SMTP_HOST, SMTP_PORT (standaard 587; 465 = SSL), SMTP_USER, SMTP_PASS,
  * ALERT_TO (komma's voor meerdere adressen), optioneel ALERT_FROM.
@@ -22,6 +24,7 @@ const { log } = require("./logger");
 
 const DEAL_PRICE_TOLERANCE = 0.01; // zelfde als in php/index.php
 const DRY = process.argv.includes("--dry");
+const TEST = process.argv.includes("--test");
 const VAT = 1.21;
 // Particuliere verkopers (2dehands.be): de vraagprijs is zonder btw, er komt niets bij.
 const NO_VAT_SUPPLIERS = new Set([26]);
@@ -103,14 +106,15 @@ async function findNewDeals() {
       previous_price: lastAlerted.get(deal.id) ?? null,
     }))
     // Afronden op centen zoals in deal_alert.unit_price bewaard.
-    .filter((deal) => deal.previous_price === null || Math.round(deal.unit_price * 100) < Math.round(deal.previous_price * 100));
+    .filter((deal) => TEST || deal.previous_price === null || Math.round(deal.unit_price * 100) < Math.round(deal.previous_price * 100));
 }
 
 function buildMail(deals) {
   const subject =
-    deals.length === 1
+    (TEST ? "[test] " : "") +
+    (deals.length === 1
       ? `Nieuwe deal: ${dealName(deals[0])} aan ${euro(deals[0].unit_price)}`
-      : `${deals.length} nieuwe deals onder je dealprijs`;
+      : `${deals.length} nieuwe deals onder je dealprijs`);
 
   const lines = deals.map((d) => {
     const stuk = d.quantity > 1 ? ` per stuk (lot van ${d.quantity})` : "";
@@ -181,7 +185,7 @@ async function main() {
   const deals = await findNewDeals();
 
   if (!deals.length) {
-    console.log("Geen nieuwe deals.");
+    console.log(TEST ? "Geen actieve deals." : "Geen nieuwe deals.");
     return;
   }
 
@@ -192,6 +196,10 @@ async function main() {
   }
 
   await sendMail(mail);
+  if (TEST) {
+    console.log(`Testmail verstuurd naar ${process.env.ALERT_TO} met ${deals.length} deal(s); niets gemarkeerd.`);
+    return;
+  }
   await pool.query("INSERT INTO deal_alert (bstock_product_id, unit_price, deal_price) VALUES ?", [
     deals.map((d) => [d.id, d.unit_price.toFixed(2), d.deal_price.toFixed(2)]),
   ]);
