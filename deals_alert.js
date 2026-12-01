@@ -170,7 +170,12 @@ async function sendMail({ subject, text, html }) {
     port,
     secure: port === 465,
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    // Niet eindeloos wachten als de server de SMTP-poort niet kan bereiken.
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 30000,
   });
+  console.log(`Mail versturen via ${process.env.SMTP_HOST}:${port}…`);
   await transporter.sendMail({
     from: process.env.ALERT_FROM || process.env.SMTP_USER,
     to: process.env.ALERT_TO,
@@ -181,8 +186,10 @@ async function sendMail({ subject, text, html }) {
 }
 
 async function main() {
+  console.log("Database: deals opzoeken…");
   await ensureTable();
   const deals = await findNewDeals();
+  console.log(`${deals.length} deal(s) te melden.`);
 
   if (!deals.length) {
     console.log(TEST ? "Geen actieve deals." : "Geen nieuwe deals.");
