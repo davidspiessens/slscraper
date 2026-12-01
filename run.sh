@@ -64,3 +64,6 @@ $NODE $DIR/link_products.js
 # $NODE $DIR/brands.js
 # $NODE $DIR/link_brands.js
 # $NODE $DIR/link_products.js
+
+# Mail met nieuwe speciale deals (onder de dealprijs), na alle scrapers.
+$NODE $DIR/deals_alert.js

@@ -14,3 +14,6 @@ $NODE $DIR/10kused.js && $NODE $DIR/archive_products.js 21
 $NODE $DIR/brands.js
 $NODE $DIR/link_brands.js
 $NODE $DIR/link_products.js
+
+# Mail met nieuwe speciale deals (onder de dealprijs), na alle scrapers.
+$NODE $DIR/deals_alert.js
