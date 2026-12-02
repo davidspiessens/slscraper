@@ -230,18 +230,13 @@ function euro_excl(?string $value): string
 /** Rendert de incl./excl. BTW-toggle. Te plaatsen bovenaan elke pagina. */
 function render_vat_toggle(): string
 {
+    // Schakelaar excl./incl. btw in de bovenbalk (render_topbar).
     $isIncl = get_vat_multiplier() > 1.0;
     $redirect = urlencode($_SERVER['REQUEST_URI'] ?? 'index.php');
-    ob_start();
-    ?>
-    <p class="meta">
-        Prijzen:
-        <a href="toggle_vat.php?mode=excl&redirect=<?= $redirect ?>"<?= !$isIncl ? ' style="font-weight:bold;"' : '' ?>>Excl. BTW</a>
-        &nbsp;|&nbsp;
-        <a href="toggle_vat.php?mode=incl&redirect=<?= $redirect ?>"<?= $isIncl ? ' style="font-weight:bold;"' : '' ?>>Incl. BTW</a>
-    </p>
-    <?php
-    return ob_get_clean();
+    return '<div class="seg" role="group" aria-label="Prijzen">'
+        . '<a href="toggle_vat.php?mode=excl&amp;redirect=' . $redirect . '"' . (!$isIncl ? ' class="on" aria-current="true"' : '') . '>Excl. btw</a>'
+        . '<a href="toggle_vat.php?mode=incl&amp;redirect=' . $redirect . '"' . ($isIncl ? ' class="on" aria-current="true"' : '') . '>Incl. btw</a>'
+        . '</div>';
 }
 
 /** Tooltip voor een verkoop in de grafiek, met marge t.o.v. de aankoop als die bekend is. */
@@ -737,7 +732,7 @@ function render_theme_head(): string
     return '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n"
         . '    <link rel="preconnect" href="https://fonts.googleapis.com">' . "\n"
         . '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">' . "\n"
-        . '    <link rel="stylesheet" href="assets/app.css?v=1">' . "\n"
+        . '    <link rel="stylesheet" href="assets/app.css?v=2">' . "\n"
         . '    <script src="assets/theme.js?v=1"></script>';
 }
 
@@ -752,6 +747,13 @@ function render_topbar(): string
         'manage_brands.php' => 'Merken',
         'runs.php' => 'Runs',
     ];
+    // Subpagina's markeren het bijhorende menu-item.
+    $current = [
+        'add_purchase.php' => 'purchases.php',
+        'add_sale.php' => 'sales.php',
+        'run.php' => 'runs.php',
+        'brand.php' => 'manage_brands.php',
+    ][$current] ?? $current;
     $nav = '';
     foreach ($links as $href => $label) {
         $nav .= '<a href="' . $href . '"' . ($href === $current ? ' class="active"' : '') . '>' . $label . '</a>';
@@ -759,6 +761,7 @@ function render_topbar(): string
     $q = htmlspecialchars($_GET['q'] ?? '');
     return '<header class="topbar"><a class="brand" href="index.php">AFTER<span> | </span>DARK</a>'
         . '<nav>' . $nav . '</nav>'
+        . render_vat_toggle()
         . '<form method="get" action="search.php"><input type="search" name="q" placeholder="Zoeken…" value="' . $q . '"></form>'
         . '<button type="button" class="theme-toggle" aria-label="Licht of donker thema"></button></header>';
 }

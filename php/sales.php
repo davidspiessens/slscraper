@@ -74,8 +74,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Verkopen (<?= count($sales) ?>)</h1>
     <p class="meta"><a href="add_sale.php">+ Nieuwe verkoop registreren</a></p>
 

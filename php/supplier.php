@@ -115,8 +115,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1><?= htmlspecialchars($supplier['name']) ?></h1>
 
     <h2>Bstock producten (<?= count($products) ?>)</h2>

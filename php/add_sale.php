@@ -92,8 +92,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="sales.php">&larr; Terug naar verkopen</a></p>
     <h1><?= $isEdit ? 'Verkoop bewerken' : 'Verkoop registreren' ?></h1>
 
     <?php if (empty($purchases)): ?>

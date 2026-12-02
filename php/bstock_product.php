@@ -135,8 +135,6 @@ $quantity = max(1, (int) $product['quantity']);
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1><?= htmlspecialchars($product['title']) ?></h1>
 
     <p class="meta">

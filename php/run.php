@@ -84,7 +84,6 @@ $ended = end($rows)['created'];
 </head>
 <body>
     <?= render_topbar() ?>
-    <p><a href="runs.php">&larr; Terug naar runs-overzicht</a></p>
     <h1>Run <code><?= htmlspecialchars($runId) ?></code></h1>
     <p class="meta">
         Gestart: <?= htmlspecialchars($started) ?> &nbsp;|&nbsp;

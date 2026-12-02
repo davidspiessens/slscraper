@@ -60,7 +60,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Merken beheren</h1>
 
     <table>

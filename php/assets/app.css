@@ -219,3 +219,11 @@ svg [fill="#0a4d92"] { fill: var(--chart-line); }
 .fuzzy-badge { background: var(--warn-bg) !important; color: var(--text) !important; border-radius: 999px; }
 [style*="color: #666"] { color: var(--muted) !important; }
 [style*="color: #b35c00"] { color: var(--accent) !important; }
+
+/* ---------- Schakelaar excl./incl. btw (bovenbalk) ---------- */
+
+.topbar .seg { margin-left: auto; display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+.topbar .seg a { padding: 0.2rem 0.7rem; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+.topbar .seg a:hover { color: var(--text); text-decoration: none; }
+.topbar .seg a.on { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+.topbar .seg + form { margin-left: 0 !important; }

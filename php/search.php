@@ -291,8 +291,6 @@ if ($query !== '') {
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Zoeken</h1>
 
     <form method="get" action="search.php">

@@ -125,8 +125,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1><?= htmlspecialchars($brand['name']) ?> (gewicht: <?= htmlspecialchars((string) $brand['weight']) ?>)</h1>
 
     <p class="meta">

@@ -79,8 +79,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Aankopen (<?= count($purchases) ?>)</h1>
     <p class="meta"><a href="add_purchase.php">+ Nieuwe aankoop registreren</a></p>
 

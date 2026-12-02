@@ -281,7 +281,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
     <h1>Bax B-Stock overzicht</h1>
 
     <form method="get" action="search.php" style="margin: 0.5rem 0 1rem 0;">

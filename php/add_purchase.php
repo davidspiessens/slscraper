@@ -123,8 +123,6 @@ $mysqli->close();
 </head>
 <body>
     <?= render_topbar() ?>
-    <?= render_vat_toggle() ?>
-    <p><a href="purchases.php">&larr; Terug naar aankopen</a></p>
     <h1><?= $isEdit ? 'Aankoop bewerken' : 'Aankoop registreren' ?></h1>
 
     <form method="post" action="<?= $isEdit ? 'update_purchase.php' : 'create_purchase.php' ?>">
