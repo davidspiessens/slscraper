@@ -287,8 +287,10 @@ if ($query !== '') {
             margin-left: 0.4rem;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Zoeken</h1>

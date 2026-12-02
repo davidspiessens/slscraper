@@ -131,8 +131,10 @@ $quantity = max(1, (int) $product['quantity']);
             margin: 0.2rem 0;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1><?= htmlspecialchars($product['title']) ?></h1>

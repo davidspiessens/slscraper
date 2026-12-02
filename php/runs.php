@@ -180,8 +180,10 @@ foreach ($grouped as $runId => $cells) {
             max-width: none;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Scraper runs - overzicht</h1>
     <p class="meta">Laatste <?= RUNS_LIMIT ?> runs. Elke rij is één uitvoering van <code>run.sh</code>; elke kolom een script (leverancier tussen haakjes bij scripts die met een supplier_id draaien). Beweeg over een cel voor het bijhorende logbericht, klik "Details" voor het volledige logverloop.</p>

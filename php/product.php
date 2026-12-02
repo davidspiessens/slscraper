@@ -162,6 +162,12 @@ $salesStmt->execute();
 $chartSales = $salesStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $salesStmt->close();
 
+$aliasStmt = $mysqli->prepare('SELECT id, alias FROM product_alias WHERE product_id = ? ORDER BY alias ASC');
+$aliasStmt->bind_param('i', $productId);
+$aliasStmt->execute();
+$aliases = $aliasStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$aliasStmt->close();
+
 $mysqli->close();
 
 // Aankopen op de gedeelde tijdsas van de grafiek tonen, duidelijk
@@ -241,8 +247,10 @@ $productFullName = trim(($product['brand_name'] ?? '') . ' ' . $product['name'])
             margin: 0.2rem 0;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1><?= htmlspecialchars($productFullName) ?></h1>
@@ -381,6 +389,26 @@ $productFullName = trim(($product['brand_name'] ?? '') . ' ' . $product['name'])
         <input type="hidden" name="id" value="<?= (int) $product['id'] ?>">
         <input type="text" name="name" value="<?= htmlspecialchars($product['name']) ?>" size="100" required>
         <button type="submit" title="Opslaan">&#128190;</button>
+    </form>
+
+    <h2>Aliassen</h2>
+    <p class="meta">Alternatieve schrijfwijzen van dit product, zonder merknaam (bv. "Concorde Club MK2" voor "Concorde MKII Club"). <code>link_products.js</code> koppelt listings van dit merk die ermee beginnen aan dit product.</p>
+    <p class="meta">
+        <?php if (empty($aliases)): ?>
+            Geen aliassen.
+        <?php else: foreach ($aliases as $alias): ?>
+            <form method="post" action="delete_product_alias.php" style="display:inline-block; margin-right:0.8rem;">
+                <input type="hidden" name="id" value="<?= (int) $alias['id'] ?>">
+                <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                <?= htmlspecialchars($alias['alias']) ?>
+                <button type="submit" title="Alias verwijderen" onclick="return confirm('Deze alias verwijderen?');">&times;</button>
+            </form>
+        <?php endforeach; endif; ?>
+    </p>
+    <form method="post" action="add_product_alias.php" style="margin:0.5rem 0 1rem 0;">
+        <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+        <input type="text" name="alias" placeholder="Nieuwe alias..." required>
+        <button type="submit" title="Alias toevoegen">&#10133;</button>
     </form>
 </body>
 </html>

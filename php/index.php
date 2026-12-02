@@ -277,8 +277,10 @@ $mysqli->close();
             margin: 0.2rem 0;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <h1>Bax B-Stock overzicht</h1>
 

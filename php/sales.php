@@ -70,8 +70,10 @@ $mysqli->close();
             margin: 0.2rem 0;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Verkopen (<?= count($sales) ?>)</h1>

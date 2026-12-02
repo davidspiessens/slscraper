@@ -730,3 +730,35 @@ function save_purchase_serials(mysqli $mysqli, int $purchaseId, array $serials):
     }
     $stmt->close();
 }
+
+/** Gedeelde stijl en licht/donker-thema; na de eigen <style> van de pagina in <head> zetten. */
+function render_theme_head(): string
+{
+    return '<meta name="viewport" content="width=device-width, initial-scale=1">' . "\n"
+        . '    <link rel="preconnect" href="https://fonts.googleapis.com">' . "\n"
+        . '    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">' . "\n"
+        . '    <link rel="stylesheet" href="assets/app.css?v=1">' . "\n"
+        . '    <script src="assets/theme.js?v=1"></script>';
+}
+
+/** Bovenbalk met navigatie, zoekveld en de licht/donker-knop; direct na <body>. */
+function render_topbar(): string
+{
+    $current = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    $links = [
+        'index.php' => 'Overzicht',
+        'purchases.php' => 'Aankopen',
+        'sales.php' => 'Verkopen',
+        'manage_brands.php' => 'Merken',
+        'runs.php' => 'Runs',
+    ];
+    $nav = '';
+    foreach ($links as $href => $label) {
+        $nav .= '<a href="' . $href . '"' . ($href === $current ? ' class="active"' : '') . '>' . $label . '</a>';
+    }
+    $q = htmlspecialchars($_GET['q'] ?? '');
+    return '<header class="topbar"><a class="brand" href="index.php">AFTER<span> | </span>DARK</a>'
+        . '<nav>' . $nav . '</nav>'
+        . '<form method="get" action="search.php"><input type="search" name="q" placeholder="Zoeken…" value="' . $q . '"></form>'
+        . '<button type="button" class="theme-toggle" aria-label="Licht of donker thema"></button></header>';
+}

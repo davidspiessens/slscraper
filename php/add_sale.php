@@ -88,8 +88,10 @@ $mysqli->close();
             margin: 1rem 0;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <?= render_vat_toggle() ?>
     <p><a href="sales.php">&larr; Terug naar verkopen</a></p>
     <h1><?= $isEdit ? 'Verkoop bewerken' : 'Verkoop registreren' ?></h1>

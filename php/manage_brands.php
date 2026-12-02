@@ -56,8 +56,10 @@ $mysqli->close();
             width: 6rem;
         }
     </style>
+    <?= render_theme_head() ?>
 </head>
 <body>
+    <?= render_topbar() ?>
     <p><a href="index.php">&larr; Terug naar overzicht</a></p>
     <h1>Merken beheren</h1>
 
