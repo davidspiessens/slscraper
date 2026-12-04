@@ -227,3 +227,49 @@ svg [fill="#0a4d92"] { fill: var(--chart-line); }
 .topbar .seg a:hover { color: var(--text); text-decoration: none; }
 .topbar .seg a.on { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
 .topbar .seg + form { margin-left: 0 !important; }
+
+/* ---------- Mobiel ---------- */
+
+@media (max-width: 760px) {
+  body { padding: 0 0.75rem 2rem; }
+  h1 { font-size: 1.25rem; margin-top: 1rem; }
+  h2 { margin-top: 1.75rem; }
+
+  /* Bovenbalk: merk, btw-schakelaar en thema op één rij; menu (horizontaal
+     scrollend) en zoekveld er volle breedte onder. Niet sticky: te hoog. */
+  .topbar {
+    position: static;
+    flex-wrap: wrap; gap: 0.5rem 0.6rem;
+    margin: 0 -0.75rem 0.5rem; padding: 0.5rem 0.75rem;
+  }
+  .topbar .brand { order: 1; }
+  .topbar .seg { order: 2; margin-left: auto; }
+  .topbar .theme-toggle { order: 3; }
+  .topbar nav {
+    order: 4; flex: 1 1 100%;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -0.75rem; padding: 0 0.75rem;
+  }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a { white-space: nowrap; }
+  .topbar form { order: 5; flex: 1 1 100%; margin: 0 !important; }
+  .topbar form input { width: 100%; }
+
+  /* Brede tabellen scrollen binnen hun eigen kader. */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  th, td { padding: 0.45rem 0.55rem !important; }
+  th { white-space: nowrap; }
+  td:first-child { min-width: 10rem; } /* titel niet woord per woord */
+
+  /* Formulieren en invoervelden niet breder dan het scherm. */
+  form input[type="text"], form input[type="search"], form input:not([type]),
+  form select, form textarea { max-width: 100%; }
+  input, select, textarea { font-size: 16px; box-sizing: border-box; } /* 16px: geen inzoomen op iOS */
+  img, svg, video { max-width: 100%; }
+  pre { overflow-x: auto; }
+}
