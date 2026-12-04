@@ -160,7 +160,13 @@ function buildMail(deals) {
   return { subject, text, html };
 }
 
+// Met --dry wordt niets naar de log-tabel geschreven (zoals niets gemarkeerd wordt).
+async function logRun(message, status) {
+  if (!DRY) await log(null, message, status);
+}
+
 async function main() {
+  await logRun(`Start van deals_alert.js${TEST ? " (--test)" : ""}`, "start");
   console.log("Database: deals opzoeken…");
   await ensureTable();
   const deals = await findNewDeals();
@@ -168,6 +174,7 @@ async function main() {
 
   if (!deals.length) {
     console.log(TEST ? "Geen actieve deals." : "Geen nieuwe deals.");
+    await logRun(`Einde van deals_alert.js: ${TEST ? "geen actieve deals" : "geen nieuwe deals"}`, "success");
     return;
   }
 
@@ -180,19 +187,20 @@ async function main() {
   const to = await sendMail({ ...mail, to: process.env.ALERT_TO });
   if (TEST) {
     console.log(`Testmail verstuurd naar ${to} met ${deals.length} deal(s); niets gemarkeerd.`);
+    await logRun(`Einde van deals_alert.js: testmail met ${deals.length} deal(s), niets gemarkeerd`, "success");
     return;
   }
   await pool.query("INSERT INTO deal_alert (bstock_product_id, unit_price, deal_price) VALUES ?", [
     deals.map((d) => [d.id, d.unit_price.toFixed(2), d.deal_price.toFixed(2)]),
   ]);
   console.log(`Mail verstuurd naar ${to} met ${deals.length} deal(s).`);
-  await log(null, `${deals.length} nieuwe deal(s) gemeld`, "success");
+  await logRun(`Einde van deals_alert.js: ${deals.length} nieuwe deal(s) gemeld`, "success");
 }
 
 main()
   .catch(async (error) => {
     console.error(error.message || error);
-    if (!DRY) await log(null, `Deals-mail mislukt: ${error.message || error}`, "error");
+    await logRun(`Fout in deals_alert.js: ${error.message || error}`, "error");
     process.exitCode = 1;
   })
   .finally(() => pool.end());
