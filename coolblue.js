@@ -110,7 +110,8 @@ function extractSearchPageProducts(cardSelector) {
  * hash-klassen (bv. "css-1c1ve67") die bij elke Coolblue-deploy kunnen
  * wijzigen — behalve op de prijs-container zit ook een stabiele, semantische
  * klassenaam ("product-card-price-and-atc-slice"), die als ankerpunt
- * gebruikt wordt. De titel komt uit de <img alt> (stabieler dan de diep
+ * gebruikt wordt (sinds dec 2026 "product-card-price-group-slice", met
+ * "product-card-price-and-atc-slice" als terugval). De titel komt uit de <img alt> (stabieler dan de diep
  * geneste linktekst). De url bevat twee ID's ("/product-tweedekans/BASISID/
  * TWEEDEKANSID"); het tweede is het tweedekans-specifieke aanbod-ID.
  */
@@ -127,13 +128,20 @@ function extractCategoryPageProducts(cardSelector) {
 
     const title = card.querySelector("img[alt]")?.alt?.trim() || null;
 
-    const priceContainer = card.querySelector('[class*="product-card-price-and-atc-slice"]');
-    const priceLines = priceContainer
-      ? priceContainer.innerText
-          .split("\n")
-          .map((s) => s.trim())
-          .filter((s) => /^\d[\d.]*,-$/.test(s))
-      : [];
+    // Sinds 3 dec 2026 staan de prijzen in "product-card-price-group-slice";
+    // "product-card-price-and-atc-slice" bevat dan enkel levering + winkelwagen.
+    // Oude container blijft als terugval.
+    const readPriceLines = (el) =>
+      el
+        ? el.innerText
+            .split("\n")
+            .map((s) => s.trim())
+            .filter((s) => /^\d[\d.]*,-$/.test(s))
+        : [];
+    let priceLines = readPriceLines(card.querySelector('[class*="product-card-price-group-slice"]'));
+    if (priceLines.length === 0) {
+      priceLines = readPriceLines(card.querySelector('[class*="product-card-price-and-atc-slice"]'));
+    }
     const prices = priceLines.map(parsePrice).filter((v) => v != null);
     // Bij korting: [normale prijs, tweedekans-prijs]. Zonder korting: [prijs].
     const priceOriginal = prices.length >= 2 ? prices[0] : prices[0] ?? null;
